@@ -1,0 +1,6 @@
+venv
+venv/
+logs
+mcqgenerator.egg-info
+.env
+__pycache__/
