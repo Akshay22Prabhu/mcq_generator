@@ -34,7 +34,7 @@ Ensure to make {number} MCQs
 """
 
 quiz_generation_prompt = PromptTemplate(
-    input_variables=["text", "number", "grade", "tone", "response_json"],
+    input_variables=["text", "number", "tone", "response_json"],
     template=template)
 
 
