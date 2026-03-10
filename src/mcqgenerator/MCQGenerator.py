@@ -2,24 +2,38 @@ import os
 import json
 import traceback
 import pandas as pd
-from dotenv import load_dotenv
+# from dotenv import load_dotenv
 from src.mcqgenerator.logger import logging
 
 #imporing necessary packages packages from langchain
-from langchain.chat_models import ChatOpenAI
+# from langchain.chat_models import ChatOpenAI
 from langchain.prompts import PromptTemplate
 from langchain.chains import LLMChain
 from langchain.chains import SequentialChain
 
-# Load environment variables from the .env file
-load_dotenv()
+## Using OpenAI Model
+# # Load environment variables from the .env file
+# load_dotenv()
 
-# Access the environment variables just like you would with os.environ
-key = os.getenv("OPENAI_API_KEY")
+# # Access the environment variables just like you would with os.environ
+# key = os.getenv("OPENAI_API_KEY")
 
-print("Value of MY_VARIABLE:", key)
+# print("Value of MY_VARIABLE:", key)
 
-llm = ChatOpenAI(openai_api_key=key,model_name="gpt-3.5-turbo", temperature=0.3)
+# llm = ChatOpenAI(openai_api_key=key,model_name="gpt-3.5-turbo", temperature=0.3)
+
+## Using Open Source Models
+from langchain_community.llms import HuggingFacePipeline
+from transformers import pipeline
+
+pipe = pipeline(
+    "text2text-generation",
+    model="google/flan-t5-large",
+    max_length=512
+)
+
+llm = HuggingFacePipeline(pipeline=pipe)
+
 
 template="""
 Text:{text}
@@ -34,12 +48,11 @@ Ensure to make {number} MCQs
 """
 
 quiz_generation_prompt = PromptTemplate(
-    input_variables=["text", "number", "grade", "tone", "response_json"],
+    input_variables=["text", "number", "tone", "response_json"],
     template=template)
 
-
-
 quiz_chain=LLMChain(llm=llm, prompt=quiz_generation_prompt, output_key="quiz", verbose=True)
+
 
 template="""
 You are an expert english grammarian and writer. Given a Multiple Choice Quiz for {subject} students.\

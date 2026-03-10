@@ -16,7 +16,10 @@ def read_file(file):
             raise Exception("error reading the PDF file")
         
     elif file.name.endswith(".txt"):
-        return file.read().decode("utf-8")
+        try:
+            return file.read().decode("utf-8")
+        except UnicodeDecodeError:
+            return file.read().decode("latin-1")
     
     else:
         raise Exception(

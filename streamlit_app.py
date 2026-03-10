@@ -2,10 +2,12 @@ import os
 import json
 import traceback
 import pandas as pd
-from dotenv import load_dotenv
-from src.mcqgenerator.utils import read_file,get_table_data
 import streamlit as st
-from langchain.callbacks import get_openai_callback
+
+# from dotenv import load_dotenv
+# from langchain.callbacks import get_openai_callback
+
+from src.mcqgenerator.utils import read_file,get_table_data
 from src.mcqgenerator.MCQGenerator import generate_evaluate_chain
 from src.mcqgenerator.logger import logging
 
@@ -40,9 +42,10 @@ with st.form("user_inputs"):
         with st.spinner("loading..."):
             try:
                 text=read_file(uploaded_file)
-                #Count tokens and the cost of API call
-                with get_openai_callback() as cb:
-                    response=generate_evaluate_chain(
+                #Count tokens and the cost of API call (use this for OpenAI models)
+                #for open source models openai_callback is not required
+                # with get_openai_callback() as cb:
+                response=generate_evaluate_chain(
                         {
                         "text": text,
                         "number": mcq_count,
@@ -51,17 +54,18 @@ with st.form("user_inputs"):
                         "response_json": json.dumps(RESPONSE_JSON)
                             }
                     )
-                #st.write(response)
 
             except Exception as e:
                 traceback.print_exception(type(e), e, e.__traceback__)
                 st.error("Error")
 
             else:
-                print(f"Total Tokens:{cb.total_tokens}")
-                print(f"Prompt Tokens:{cb.prompt_tokens}")
-                print(f"Completion Tokens:{cb.completion_tokens}")
-                print(f"Total Cost:{cb.total_cost}")
+                #below lines are required for openai to check tokens and cost
+                #for open source models below commented lines are not required
+                # print(f"Total Tokens:{cb.total_tokens}")
+                # print(f"Prompt Tokens:{cb.prompt_tokens}")
+                # print(f"Completion Tokens:{cb.completion_tokens}")
+                # print(f"Total Cost:{cb.total_cost}")
                 if isinstance(response, dict):
                     #Extract the quiz data from the response
                     quiz=response.get("quiz", None)
@@ -70,8 +74,10 @@ with st.form("user_inputs"):
                         if table_data is not None:
                             df=pd.DataFrame(table_data)
                             df.index=df.index+1
+                            st.subheader("Generated MCQs")
                             st.table(df)
                             #Display the review in atext box as well
+                            st.subheader("Review")
                             st.text_area(label="Review", value=response["review"])
                         else:
                             st.error("Error in the table data")
